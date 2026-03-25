@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adaptive Brain — Study Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c26;
+    --border: #2a2a3a;
+    --accent: #7c6aff;
+    --accent2: #ff6ab0;
+    --accent3: #6affd4;
+    --text: #e8e8f0;
+    --muted: #7a7a99;
+    --card-radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(12px);
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 20px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .logo span { -webkit-text-fill-color: var(--text); font-weight: 400; font-size: 13px; margin-left: 8px; opacity: 0.5; }
+  .header-badge {
+    background: rgba(124,106,255,0.15); border: 1px solid rgba(124,106,255,0.3);
+    color: #a89fff; padding: 5px 12px; border-radius: 20px; font-size: 12px;
+  }
+
+  /* LAYOUT */
+  .app { display: flex; height: calc(100vh - 65px); }
+  .sidebar {
+    width: 280px; min-width: 280px; border-right: 1px solid var(--border);
+    padding: 24px 20px; display: flex; flex-direction: column; gap: 8px;
+    overflow-y: auto;
+  }
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* SIDEBAR */
+  .sidebar-label {
+    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin: 12px 0 6px 8px;
+  }
+  .profile-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--card-radius); padding: 16px; margin-bottom: 8px;
+  }
+  .profile-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .profile-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .tag {
+    font-size: 10px; padding: 3px 8px; border-radius: 10px; font-weight: 500;
+  }
+  .tag-purple { background: rgba(124,106,255,0.2); color: #a89fff; border: 1px solid rgba(124,106,255,0.3); }
+  .tag-pink { background: rgba(255,106,176,0.2); color: #ff9fd4; border: 1px solid rgba(255,106,176,0.3); }
+  .tag-teal { background: rgba(106,255,212,0.2); color: #6affd4; border: 1px solid rgba(106,255,212,0.3); }
+
+  .mode-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 10px; cursor: pointer;
+    border: 1px solid transparent; transition: all 0.15s; font-size: 13px;
+    color: var(--muted); background: transparent;
+    text-align: left; width: 100%;
+  }
+  .mode-btn:hover { background: var(--surface); color: var(--text); }
+  .mode-btn.active {
+    background: rgba(124,106,255,0.15); border-color: rgba(124,106,255,0.3);
+    color: #a89fff;
+  }
+  .mode-icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .partner-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px;
+  }
+  .partner-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; flex-shrink: 0;
+  }
+  .partner-name { font-weight: 500; font-size: 13px; }
+  .partner-sub { font-size: 11px; color: var(--muted); }
+  .match-bar { height: 4px; background: var(--border); border-radius: 2px; margin: 6px 0; }
+  .match-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .match-label { font-size: 10px; color: var(--muted); display: flex; justify-content: space-between; }
+
+  /* MAIN AREA */
+  .main-header {
+    padding: 24px 32px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .main-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; }
+  .main-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  .content-area { flex: 1; overflow-y: auto; padding: 24px 32px; }
+
+  /* MODE PANELS */
+  .mode-panel { display: none; }
+  .mode-panel.active { display: block; }
+
+  /* INPUT AREA */
+  .input-section {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--card-radius); padding: 20px; margin-bottom: 20px;
+  }
+  .input-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.05em; }
+  textarea {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px; color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: 14px; resize: vertical; min-height: 120px; outline: none; line-height: 1.6;
+    transition: border-color 0.15s;
+  }
+  textarea:focus { border-color: var(--accent); }
+  textarea::placeholder { color: var(--muted); }
+
+  .input-row { display: flex; gap: 10px; margin-top: 12px; align-items: center; }
+  .select-style {
+    flex: 1; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 13px; outline: none;
+    cursor: pointer;
+  }
+  .btn {
+    padding: 10px 20px; border-radius: 10px; font-family: 'DM Sans', sans-serif;
+    font-weight: 500; font-size: 14px; cursor: pointer; border: none;
+    transition: all 0.15s; display: flex; align-items: center; gap: 6px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #5a4aff);
+    color: white;
+  }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-outline {
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* OUTPUT CARD */
+  .output-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--card-radius); padding: 24px; margin-bottom: 16px;
+    animation: fadeUp 0.3s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .output-header { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .output-badge {
+    font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 20px; font-weight: 600;
+  }
+  .badge-audio { background: rgba(255,106,176,0.2); color: #ff9fd4; }
+  .badge-quiz { background: rgba(124,106,255,0.2); color: #a89fff; }
+  .badge-simple { background: rgba(106,255,212,0.2); color: #6affd4; }
+  .badge-summary { background: rgba(255,180,0,0.2); color: #ffd666; }
+
+  .output-content { line-height: 1.8; color: var(--text); font-size: 14px; }
+  .output-content h3 { font-family: 'Syne', sans-serif; font-size: 16px; margin-bottom: 8px; color: #a89fff; }
+  .output-content p { margin-bottom: 10px; }
+
+  /* QUIZ CARDS */
+  .quiz-container { display: flex; flex-direction: column; gap: 12px; }
+  .quiz-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px;
+  }
+  .quiz-q { font-weight: 500; margin-bottom: 10px; font-size: 14px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 6px; }
+  .quiz-opt {
+    padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+    cursor: pointer; font-size: 13px; transition: all 0.15s; background: transparent;
+    text-align: left; color: var(--text); font-family: 'DM Sans', sans-serif;
+  }
+  .quiz-opt:hover { border-color: var(--accent); background: rgba(124,106,255,0.1); }
+  .quiz-opt.correct { background: rgba(106,255,212,0.15); border-color: var(--accent3); color: var(--accent3); }
+  .quiz-opt.wrong { background: rgba(255,80,80,0.15); border-color: #ff5050; color: #ff9090; }
+
+  /* PROGRESS MILESTONE */
+  .milestones { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .milestone {
+    padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500;
+    border: 1px solid var(--border); color: var(--muted); transition: all 0.3s;
+  }
+  .milestone.done { background: rgba(106,255,212,0.15); border-color: var(--accent3); color: var(--accent3); }
+  .milestone.active { background: rgba(124,106,255,0.2); border-color: var(--accent); color: #a89fff; }
+
+  /* AUDIO PLAYER */
+  .audio-player {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 14px;
+    margin-bottom: 12px;
+  }
+  .play-btn {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; transition: transform 0.15s; flex-shrink: 0;
+  }
+  .play-btn:hover { transform: scale(1.05); }
+  .audio-info { flex: 1; }
+  .audio-title { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .audio-sub { font-size: 11px; color: var(--muted); }
+  .waveform { display: flex; align-items: center; gap: 2px; height: 28px; }
+  .wave-bar {
+    width: 3px; border-radius: 2px;
+    background: linear-gradient(to top, var(--accent), var(--accent2));
+    animation: wave 1.2s ease-in-out infinite;
+  }
+  @keyframes wave {
+    0%, 100% { transform: scaleY(0.3); }
+    50% { transform: scaleY(1); }
+  }
+
+  /* MATCH PANEL */
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .match-profile-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px;
+  }
+  .trait-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px; }
+  .trait-name { color: var(--muted); }
+  .trait-bar-wrap { width: 60px; height: 6px; background: var(--border); border-radius: 3px; margin-top: 2px; }
+  .trait-bar { height: 100%; border-radius: 3px; }
+
+  /* LOADING */
+  .loading {
+    display: flex; align-items: center; gap: 10px;
+    padding: 20px; color: var(--muted); font-size: 14px;
+  }
+  .spinner {
+    width: 18px; height: 18px; border: 2px solid var(--border);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center; padding: 60px 20px; color: var(--muted);
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-title { font-family: 'Syne', sans-serif; font-size: 16px; color: var(--text); margin-bottom: 6px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Adaptive Brain <span>Study Companion · GDG UTSC 2026</span></div>
+</header>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-label">Your Profile</div>
+    <div class="profile-card">
+      <div class="profile-name">Alex Chen</div>
+      <div style="font-size:12px; color:var(--muted);">UTSC · Computer Science</div>
+      <div class="profile-tags">
+        <span class="tag tag-purple">ADHD</span>
+        <span class="tag tag-pink">Visual learner</span>
+        <span class="tag tag-teal">ESL</span>
+      </div>
+    </div>
+
+    <div class="sidebar-label">Study Mode</div>
+    <button class="mode-btn active" onclick="switchMode('transform')" id="btn-transform">
+      <span class="mode-icon">✦</span> Transform Content
+    </button>
+    <button class="mode-btn" onclick="switchMode('audio')" id="btn-audio">
+      <span class="mode-icon">◎</span> Audio Mode
+    </button>
+    <button class="mode-btn" onclick="switchMode('gamified')" id="btn-gamified">
+      <span class="mode-icon">⬡</span> Focus Challenges
+    </button>
+    <button class="mode-btn" onclick="switchMode('match')" id="btn-match">
+      <span class="mode-icon">◈</span> Find Study Partner
+    </button>
+
+    <div class="sidebar-label">Matched Partner</div>
+    <div class="partner-card">
+      <div class="partner-header">
+        <div class="avatar" style="background:rgba(255,106,176,0.2);color:#ff9fd4;">S</div>
+        <div>
+          <div class="partner-name">Sarah K.</div>
+          <div class="partner-sub">Biology · Year 3</div>
+        </div>
+      </div>
+      <div class="match-bar"><div class="match-fill" style="width:87%"></div></div>
+      <div class="match-label"><span>Complementary match</span><span style="color:#a89fff">87%</span></div>
+      <div class="profile-tags" style="margin-top:6px">
+        <span class="tag tag-teal">Structured</span>
+        <span class="tag tag-purple">Verbal</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- Transform Mode -->
+    <div id="panel-transform" class="mode-panel active">
+      <div class="main-header">
+        <div>
+          <div class="main-title">Transform Content</div>
+          <div class="main-sub">Paste any study material and adapt it to your learning style</div>
+        </div>
+      </div>
+      <div class="content-area">
+        <div class="input-section">
+          <div class="input-label">PASTE YOUR NOTES OR TEXTBOOK EXCERPT</div>
+          <textarea id="transform-input" placeholder="e.g. Photosynthesis is the process by which green plants and some other organisms use sunlight to synthesize nutrients from carbon dioxide and water. Photosynthesis in plants generally involves the green pigment chlorophyll and generates oxygen as a by-product..."></textarea>
+          <div class="input-row">
+            <select class="select-style" id="transform-style">
+              <option value="simplified">🌐 Simplified language (Global Scholar)</option>
+              <option value="visual">🎨 Visual + structured (Visual Learner)</option>
+              <option value="concise">⚡ Ultra-concise bullets (ADHD Focus)</option>
+              <option value="analogy">💡 Analogies & examples</option>
+            </select>
+            <button class="btn btn-primary" onclick="transformContent()" id="transform-btn">
+              ✦ Transform
+            </button>
+          </div>
+        </div>
+        <div id="transform-output"></div>
+      </div>
+    </div>
+
+    <!-- Audio Mode -->
+    <div id="panel-audio" class="mode-panel">
+      <div class="main-header">
+        <div>
+          <div class="main-title">Audio Mode</div>
+          <div class="main-sub">Turn your notes into spoken summaries for commuting & hands-free learning</div>
+        </div>
+      </div>
+      <div class="content-area">
+        <div class="input-section">
+          <div class="input-label">NOTES TO CONVERT TO AUDIO SUMMARY</div>
+          <textarea id="audio-input" placeholder="Paste your lecture notes here..."></textarea>
+          <div class="input-row">
+            <select class="select-style">
+              <option>🎙 Conversational tone</option>
+              <option>📚 Academic tone</option>
+              <option>⚡ Quick-fire bullet recap</option>
+            </select>
+            <button class="btn btn-primary" onclick="generateAudio()" id="audio-btn">
+              ◎ Generate
+            </button>
+          </div>
+        </div>
+        <div id="audio-output"></div>
+      </div>
+    </div>
+
+    <!-- Gamified Mode -->
+    <div id="panel-gamified" class="mode-panel">
+      <div class="main-header">
+        <div>
+          <div class="main-title">Focus Challenges</div>
+          <div class="main-sub">5-minute interactive milestones — built for ADHD-style deep focus</div>
+        </div>
+      </div>
+      <div class="content-area">
+        <div class="input-section">
+          <div class="input-label">CHAPTER OR TOPIC TO GAMIFY</div>
+          <textarea id="gamified-input" placeholder="e.g. Chapter 4: Cellular Respiration — ATP synthesis, glycolysis, Krebs cycle..."></textarea>
+          <div class="input-row">
+            <select class="select-style" id="gamified-diff">
+              <option value="easy">🟢 Beginner — first pass</option>
+              <option value="medium" selected>🟡 Intermediate — review mode</option>
+              <option value="hard">🔴 Exam-ready — hard mode</option>
+            </select>
+            <button class="btn btn-primary" onclick="generateQuiz()" id="gamified-btn">
+              ⬡ Generate Quiz
+            </button>
+          </div>
+        </div>
+        <div id="gamified-output"></div>
+      </div>
+    </div>
+
+    <!-- Match Mode -->
+    <div id="panel-match" class="mode-panel">
+      <div class="main-header">
+        <div>
+          <div class="main-title">Find Study Partner</div>
+          <div class="main-sub">Matched by complementary learning styles — not just same subject</div>
+        </div>
+      </div>
+      <div class="content-area">
+        <div class="input-section">
+          <div class="input-label">YOUR LEARNING PROFILE SNAPSHOT</div>
+          <div class="match-grid">
+            <div class="match-profile-card">
+              <div style="font-size:12px;font-weight:600;margin-bottom:10px;color:var(--accent)">YOU</div>
+              <div class="trait-row"><span class="trait-name">Focus style</span><span style="font-size:11px;color:var(--accent2)">Short bursts</span></div>
+              <div class="trait-bar-wrap"><div class="trait-bar" style="width:25%;background:var(--accent2)"></div></div>
+              <div class="trait-row" style="margin-top:8px"><span class="trait-name">Verbal strength</span><span style="font-size:11px;color:#a89fff">Low</span></div>
+              <div class="trait-bar-wrap"><div class="trait-bar" style="width:30%;background:var(--accent)"></div></div>
+              <div class="trait-row" style="margin-top:8px"><span class="trait-name">Visual thinking</span><span style="font-size:11px;color:var(--accent3)">High</span></div>
+              <div class="trait-bar-wrap"><div class="trait-bar" style="width:85%;background:var(--accent3)"></div></div>
+              <div class="trait-row" style="margin-top:8px"><span class="trait-name">Structure needs</span><span style="font-size:11px;color:#ffd666">High</span></div>
+              <div class="trait-bar-wrap"><div class="trait-bar" style="width:80%;background:#ffd666"></div></div>
+            </div>
+            <div class="match-profile-card">
+              <div style="font-size:12px;font-weight:600;margin-bottom:10px;color:var(--accent2)">SARAH K. — 87% match</div>
+              <div class="trait-row"><span class="trait-name">Focus style</span><span style="font-size:11px;color:var(--accent3)">Long sessions</span></div>
+              <div class="trait-bar-wrap"><div class="trait-bar" style="width:80%;background:var(--accent2)"></div></div>
+              <div class="trait-row" style="margin-top:8px"><span class="trait-name">Verbal strength</span><span style="font-size:11px;color:var(--accent3)">High</span></div>
+              <div class="trait-bar-wrap"><div class="trait-bar" style="width:85%;background:var(--accent)"></div></div>
+              <div class="trait-row" style="margin-top:8px"><span class="trait-name">Visual thinking</span><span style="font-size:11px;color:#ffd666">Low</span></div>
+              <div class="trait-bar-wrap"><div class="trait-bar" style="width:20%;background:var(--accent3)"></div></div>
+              <div class="trait-row" style="margin-top:8px"><span class="trait-name">Structure needs</span><span style="font-size:11px;color:var(--muted)">Low</span></div>
+              <div class="trait-bar-wrap"><div class="trait-bar" style="width:25%;background:#ffd666"></div></div>
+            </div>
+          </div>
+          <div class="input-row">
+            <select class="select-style">
+              <option>📚 Study topic: Computer Science</option>
+              <option>🔬 Study topic: Biology</option>
+              <option>📐 Study topic: Mathematics</option>
+            </select>
+            <button class="btn btn-primary" onclick="findMatch()">◈ Find Matches</button>
+          </div>
+        </div>
+        <div id="match-output"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://api.anthropic.com/v1/messages";
+
+function switchMode(mode) {
+  document.querySelectorAll('.mode-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + mode).classList.add('active');
+  document.getElementById('btn-' + mode).classList.add('active');
+}
+
+async function callClaude(systemPrompt, userContent) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: userContent }]
+    })
+  });
+  const data = await res.json();
+  return data.content?.[0]?.text || 'No response received.';
+}
+
+function showLoading(containerId, msg) {
+  document.getElementById(containerId).innerHTML = `
+    <div class="loading"><div class="spinner"></div>${msg}</div>`;
+}
+
+async function transformContent() {
+  const input = document.getElementById('transform-input').value.trim();
+  if (!input) { alert('Please paste some content first.'); return; }
+  const style = document.getElementById('transform-style').value;
+  const btn = document.getElementById('transform-btn');
+  btn.disabled = true; btn.textContent = 'Transforming...';
+  showLoading('transform-output', 'Adapting content to your learning style...');
+
+  const styleMap = {
+    simplified: 'Rewrite this academic content using simpler vocabulary while preserving all technical terms and accuracy needed for exams. Add a brief definition for each key term in plain language. Format with clear sections.',
+    visual: 'Transform this into a structured format with: a concept map outline, key relationships, and a quick-reference table. Use symbols and visual hierarchy to make it scannable.',
+    concise: 'Break this into ultra-short bullet points — max 8 words each. Group by theme. Bold the most critical exam points. Target: a student with ADHD who needs fast, focused hits.',
+    analogy: 'Explain every concept using a relatable real-world analogy or story. Keep technical accuracy but make it memorable and engaging.'
+  };
+
+  try {
+    const result = await callClaude(
+      `You are an adaptive learning assistant. ${styleMap[style]} Respond in clean HTML using <h3>, <p>, <ul>, <li>, <strong> tags only. No markdown.`,
+      input
+    );
+    const badgeMap = { simplified: ['badge-teal','🌐 Simplified'], visual: ['badge-quiz','🎨 Visual'], concise: ['badge-summary','⚡ ADHD Focus'], analogy: ['badge-audio','💡 Analogy'] };
+    const [badgeClass, label] = badgeMap[style];
+    document.getElementById('transform-output').innerHTML = `
+      <div class="output-card">
+        <div class="output-header">
+          <span class="output-badge ${badgeClass}">${label}</span>
+          <span style="font-size:11px;color:var(--muted)">Adapted for your profile</span>
+        </div>
+        <div class="output-content">${result}</div>
+      </div>`;
+  } catch(e) {
+    document.getElementById('transform-output').innerHTML = `<div class="output-card"><p style="color:#ff9090">Error: ${e.message}</p></div>`;
+  }
+  btn.disabled = false; btn.innerHTML = '✦ Transform';
+}
+
+async function generateAudio() {
+  const input = document.getElementById('audio-input').value.trim();
+  if (!input) { alert('Please paste some notes first.'); return; }
+  const btn = document.getElementById('audio-btn');
+  btn.disabled = true; btn.textContent = 'Generating...';
+  showLoading('audio-output', 'Creating your audio script...');
+
+  try {
+    const script = await callClaude(
+      'You are creating a spoken audio summary for a student commuting on transit. Write a conversational, natural-sounding script (as if a friendly tutor is speaking) that summarizes the key points. Use short sentences. Add natural pauses indicated by [pause]. Emphasize key terms with CAPS. Aim for a 2-minute listen (about 250 words). Return plain text only.',
+      input
+    );
+
+    const bars = Array.from({length: 18}, (_, i) =>
+      `<div class="wave-bar" style="height:${8+Math.random()*16}px;animation-delay:${i*0.07}s"></div>`
+    ).join('');
+
+    document.getElementById('audio-output').innerHTML = `
+      <div class="output-card">
+        <div class="output-header">
+          <span class="output-badge badge-audio">◎ Audio Ready</span>
+          <span style="font-size:11px;color:var(--muted)">~2 min listen</span>
+        </div>
+        <div class="audio-player">
+          <button class="play-btn" onclick="this.textContent = this.textContent==='▶'?'⏸':'▶'">▶</button>
+          <div class="audio-info">
+            <div class="audio-title">Your Study Summary</div>
+            <div class="audio-sub">Text-to-speech ready</div>
+          </div>
+          <div class="waveform">${bars}</div>
+        </div>
+        <div class="output-content" style="background:var(--surface2);padding:16px;border-radius:10px;font-style:italic;line-height:1.9;font-size:13px;color:var(--muted)">
+          <strong style="color:var(--text);font-style:normal;font-size:11px;letter-spacing:0.08em;display:block;margin-bottom:8px">AUDIO SCRIPT</strong>
+          ${script.replace(/\[pause\]/g, '<span style="color:var(--accent);font-style:normal">[pause]</span>')}
+        </div>
+      </div>`;
+  } catch(e) {
+    document.getElementById('audio-output').innerHTML = `<div class="output-card"><p style="color:#ff9090">Error: ${e.message}</p></div>`;
+  }
+  btn.disabled = false; btn.innerHTML = '◎ Generate';
+}
+
+async function generateQuiz() {
+  const input = document.getElementById('gamified-input').value.trim();
+  if (!input) { alert('Please describe the topic first.'); return; }
+  const diff = document.getElementById('gamified-diff').value;
+  const btn = document.getElementById('gamified-btn');
+  btn.disabled = true; btn.textContent = 'Building...';
+  showLoading('gamified-output', 'Generating your 5-minute challenge...');
+
+  try {
+    const raw = await callClaude(
+      `You are a gamified quiz generator for students with ADHD. Generate exactly 3 multiple-choice questions (${diff} difficulty) from the topic. Return ONLY valid JSON array: [{"q":"question","options":["A","B","C","D"],"answer":0},...]  where answer is the 0-based index of the correct option. No other text.`,
+      input
+    );
+
+    let questions;
+    try { questions = JSON.parse(raw.replace(/```json?|```/g,'')); }
+    catch { throw new Error('Could not parse quiz. Try again.'); }
+
+    const milestones = questions.map((_, i) =>
+      `<div class="milestone ${i===0?'active':''}" id="ms-${i}">Level ${i+1}</div>`
+    ).join('') + '<div class="milestone" id="ms-done">🏆 Done</div>';
+
+    const cards = questions.map((q, qi) => `
+      <div class="quiz-card" id="qcard-${qi}" style="${qi>0?'opacity:0.4;pointer-events:none':''}">
+        <div class="quiz-q">${qi+1}. ${q.q}</div>
+        <div class="quiz-options">
+          ${q.options.map((opt, oi) => `
+            <button class="quiz-opt" onclick="answerQuiz(${qi},${oi},${q.answer})">${opt}</button>
+          `).join('')}
+        </div>
+      </div>`).join('');
+
+    document.getElementById('gamified-output').innerHTML = `
+      <div class="output-card">
+        <div class="output-header">
+          <span class="output-badge badge-quiz">⬡ 5-Min Challenge</span>
+          <span style="font-size:11px;color:var(--muted)">${questions.length} questions · ${diff}</span>
+        </div>
+        <div class="milestones">${milestones}</div>
+        <div class="quiz-container">${cards}</div>
+      </div>`;
+  } catch(e) {
+    document.getElementById('gamified-output').innerHTML = `<div class="output-card"><p style="color:#ff9090">Error: ${e.message}. Please try again.</p></div>`;
+  }
+  btn.disabled = false; btn.innerHTML = '⬡ Generate Quiz';
+}
+
+let quizProgress = 0;
+function answerQuiz(qi, selected, correct) {
+  const card = document.getElementById('qcard-' + qi);
+  const opts = card.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.disabled = true);
+  opts[correct].classList.add('correct');
+  if (selected !== correct) opts[selected].classList.add('wrong');
+
+  document.getElementById('ms-' + qi).classList.replace('active', 'done');
+  const next = document.getElementById('qcard-' + (qi+1));
+  const nextMs = document.getElementById('ms-' + (qi+1));
+  if (next) {
+    next.style.opacity = '1'; next.style.pointerEvents = 'auto';
+    if (nextMs) nextMs.classList.add('active');
+  } else {
+    const done = document.getElementById('ms-done');
+    if (done) done.classList.add('done');
+  }
+}
+
+async function findMatch() {
+  showLoading('match-output', 'Finding your best study partner matches...');
+  try {
+    const result = await callClaude(
+      'You are a study partner matching algorithm. Based on a visual learner with ADHD who needs structured short sessions (weak verbal, strong visual, needs structure), generate 2 complementary study partner profiles. Each should complement the user\'s weaknesses. Return HTML with two styled partner cards showing: name, year, program, their learning style traits, why they match, and a suggested session format. Use simple inline styles with dark theme colors (#1c1c26 backgrounds, #a89fff purple accents).',
+      'Find me 2 study partner matches for Computer Science exam prep.'
+    );
+    document.getElementById('match-output').innerHTML = `
+      <div class="output-card">
+        <div class="output-header">
+          <span class="output-badge badge-quiz">◈ Top Matches</span>
+          <span style="font-size:11px;color:var(--muted)">Matched by complementary style</span>
+        </div>
+        <div class="output-content">${result}</div>
+      </div>`;
+  } catch(e) {
+    document.getElementById('match-output').innerHTML = `<div class="output-card"><p style="color:#ff9090">Error: ${e.message}</p></div>`;
+  }
+}
+</script>
+</body>
+</html>
